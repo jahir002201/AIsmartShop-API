@@ -9,6 +9,7 @@ from .serializers.profile_serializer import ProfileSerializer
 from .serializers.change_password_serializer import ChangePasswordSerializer
 from accounts.models import Address
 from .serializers.address_serializer import AddressSerializer
+from django.db import transaction
 
 
 class RegisterView(generics.CreateAPIView):
@@ -132,11 +133,27 @@ class AddressListCreateView(APIView):
             status=status.HTTP_200_OK,
         )
 
+    
+    @transaction.atomic
     def post(self, request):
         serializer = AddressSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        address = serializer.save(user=request.user)
+        user_addresses = Address.objects.filter(user=request.user)
+
+        is_first_address = not user_addresses.exists()
+        make_default = (
+            serializer.validated_data.get('is_default', False)
+            or is_first_address
+        )
+
+        if make_default:
+            user_addresses.update(is_default=False)
+
+        address = serializer.save(
+            user=request.user,
+            is_default=make_default
+        )
 
         return Response(
             {
@@ -146,6 +163,7 @@ class AddressListCreateView(APIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
 
 
 class AddressDetailView(APIView):
@@ -178,6 +196,8 @@ class AddressDetailView(APIView):
         )
 
 
+    
+    @transaction.atomic
     def patch(self, request, address_id):
         try:
             address = Address.objects.get(
@@ -200,6 +220,38 @@ class AddressDetailView(APIView):
         )
 
         serializer.is_valid(raise_exception=True)
+
+        new_default = serializer.validated_data.get(
+            'is_default',
+            address.is_default
+        )
+
+        if new_default:
+            Address.objects.filter(
+                user=request.user
+            ).exclude(
+                id=address.id
+            ).update(is_default=False)
+
+        elif address.is_default:
+            another_address = Address.objects.filter(
+                user=request.user
+            ).exclude(
+                id=address.id
+            ).first()
+
+            if another_address:
+                another_address.is_default = True
+                another_address.save(update_fields=['is_default'])
+            else:
+                return Response(
+                    {
+                        'success': False,
+                        'message': 'At least one default address is required.',
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
         serializer.save()
 
         return Response(
