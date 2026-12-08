@@ -5,6 +5,7 @@ from rest_framework.response import Response
 
 from .serializers.register_serializer import RegisterSerializer
 from .serializers.login_serializer import LoginSerializer
+from .serializers.profile_serializer import ProfileSerializer
 
 
 class RegisterView(generics.CreateAPIView):
@@ -59,3 +60,27 @@ class ProfileView(APIView):
                 'role': user.role,
             }
         }, status=status.HTTP_200_OK)
+
+
+
+class ProfileUpdateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request):
+        serializer = ProfileSerializer(
+            request.user,
+            data=request.data,
+            partial=True
+        )
+
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {
+                'success': True,
+                'message': 'Profile updated successfully.',
+                'data': serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
