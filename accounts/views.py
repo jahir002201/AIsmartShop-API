@@ -169,6 +169,8 @@ class AddressListCreateView(APIView):
 class AddressDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
+    
+    @transaction.atomic
     def delete(self, request, address_id):
         try:
             address = Address.objects.get(
@@ -184,7 +186,18 @@ class AddressDetailView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        was_default = address.is_default
+
         address.delete()
+
+        if was_default:
+            next_address = Address.objects.filter(
+                user=request.user
+            ).order_by('-created_at').first()
+
+            if next_address:
+                next_address.is_default = True
+                next_address.save(update_fields=['is_default'])
 
         return Response(
             {
@@ -194,6 +207,7 @@ class AddressDetailView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
 
 
     
