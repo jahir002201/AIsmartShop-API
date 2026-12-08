@@ -13,3 +13,5 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.CUSTOMER,
     )
+
+    email = models.EmailField(unique=True)
