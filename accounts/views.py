@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from .serializers.register_serializer import RegisterSerializer
 from .serializers.login_serializer import LoginSerializer
 from .serializers.profile_serializer import ProfileSerializer
+from .serializers.change_password_serializer import ChangePasswordSerializer
 
 
 class RegisterView(generics.CreateAPIView):
@@ -81,6 +82,32 @@ class ProfileUpdateView(APIView):
                 'success': True,
                 'message': 'Profile updated successfully.',
                 'data': serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(
+            data=request.data,
+            context={'request': request}
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        user = request.user
+        user.set_password(serializer.validated_data['new_password'])
+        user.save(update_fields=['password'])
+
+        return Response(
+            {
+                'success': True,
+                'message': 'Password changed successfully.',
+                'data': None,
             },
             status=status.HTTP_200_OK,
         )
