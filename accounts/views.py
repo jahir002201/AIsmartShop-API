@@ -7,6 +7,8 @@ from .serializers.register_serializer import RegisterSerializer
 from .serializers.login_serializer import LoginSerializer
 from .serializers.profile_serializer import ProfileSerializer
 from .serializers.change_password_serializer import ChangePasswordSerializer
+from accounts.models import Address
+from .serializers.address_serializer import AddressSerializer
 
 
 class RegisterView(generics.CreateAPIView):
@@ -108,6 +110,103 @@ class ChangePasswordView(APIView):
                 'success': True,
                 'message': 'Password changed successfully.',
                 'data': None,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+
+class AddressListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        addresses = Address.objects.filter(user=request.user)
+        serializer = AddressSerializer(addresses, many=True)
+
+        return Response(
+            {
+                'success': True,
+                'message': 'Addresses fetched successfully.',
+                'data': serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    def post(self, request):
+        serializer = AddressSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        address = serializer.save(user=request.user)
+
+        return Response(
+            {
+                'success': True,
+                'message': 'Address created successfully.',
+                'data': AddressSerializer(address).data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AddressDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, address_id):
+        try:
+            address = Address.objects.get(
+                id=address_id,
+                user=request.user
+            )
+        except Address.DoesNotExist:
+            return Response(
+                {
+                    'success': False,
+                    'message': 'Address not found.',
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        address.delete()
+
+        return Response(
+            {
+                'success': True,
+                'message': 'Address deleted successfully.',
+                'data': None,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+    def patch(self, request, address_id):
+        try:
+            address = Address.objects.get(
+                id=address_id,
+                user=request.user
+            )
+        except Address.DoesNotExist:
+            return Response(
+                {
+                    'success': False,
+                    'message': 'Address not found.',
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = AddressSerializer(
+            address,
+            data=request.data,
+            partial=True
+        )
+
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {
+                'success': True,
+                'message': 'Address updated successfully.',
+                'data': serializer.data,
             },
             status=status.HTTP_200_OK,
         )
