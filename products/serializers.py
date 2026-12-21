@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Product
+from .models import Product, ProductImage
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -86,3 +86,33 @@ class ProductSerializer(serializers.ModelSerializer):
             })
 
         return attrs
+
+
+
+class ProductImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductImage
+        fields = [
+            'id',
+            'product',
+            'image',
+            'alt_text',
+            'is_primary',
+            'display_order',
+            'created_at',
+        ]
+        read_only_fields = [
+            'id',
+            'product',
+            'created_at',
+        ]
+
+    def validate_image(self, value):
+        max_size = 5 * 1024 * 1024
+
+        if value.size > max_size:
+            raise serializers.ValidationError(
+                "Image size cannot exceed 5 MB."
+            )
+
+        return value
