@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'cart',
     'wishlist',
     'orders',
+    'payments',
 ]
 
 MIDDLEWARE = [
@@ -164,3 +165,32 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     'SIGNING_KEY': config('JWT_SIGNING_KEY'),
 }
+
+# SSLCommerz Payment Configuration
+SSLCOMMERZ_STORE_ID = config(
+    "SSLCOMMERZ_STORE_ID",
+    default=""
+)
+
+SSLCOMMERZ_STORE_PASSWORD = config(
+    "SSLCOMMERZ_STORE_PASSWORD",
+    default=""
+)
+
+SSLCOMMERZ_IS_LIVE = config(
+    "SSLCOMMERZ_IS_LIVE",
+    default=False,
+    cast=bool
+)
+
+# Order Configuration
+SHIPPING_FEE = config(
+    "SHIPPING_FEE",
+    default=60,
+    cast=int
+)
+
+PAYMENT_CALLBACK_BASE_URL = config(
+    "PAYMENT_CALLBACK_BASE_URL",
+    default="http://127.0.0.1:8000"
+)

@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.conf import settings
 
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
@@ -23,7 +24,7 @@ from .permissions import IsAdminUserRole
 
 
 # Configure the shipping fee here.
-SHIPPING_FEE = Decimal('0.00')
+SHIPPING_FEE = Decimal(str(settings.SHIPPING_FEE))
 
 
 class CheckoutView(APIView):
