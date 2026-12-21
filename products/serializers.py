@@ -9,6 +9,15 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    average_rating = serializers.FloatField(
+        read_only=True,
+        allow_null=True
+    )
+
+    review_count = serializers.IntegerField(
+        read_only=True
+    )
+
     class Meta:
         model = Product
 
@@ -26,12 +35,16 @@ class ProductSerializer(serializers.ModelSerializer):
             'stock_quantity',
             'is_active',
             'is_featured',
+            'average_rating',
+            'review_count',
             'created_at',
             'updated_at',
         ]
 
         read_only_fields = [
             'id',
+            'average_rating',
+            'review_count',
             'created_at',
             'updated_at',
         ]
@@ -55,7 +68,6 @@ class ProductSerializer(serializers.ModelSerializer):
                 "Compare at price cannot be negative."
             )
         return value
-
 
     def validate_category(self, value):
         if not value.is_active:
@@ -88,10 +100,11 @@ class ProductSerializer(serializers.ModelSerializer):
         return attrs
 
 
-
 class ProductImageSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = ProductImage
+
         fields = [
             'id',
             'product',
@@ -101,6 +114,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
             'display_order',
             'created_at',
         ]
+
         read_only_fields = [
             'id',
             'product',

@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'wishlist',
     'orders',
     'payments',
+    'reviews',
 ]
 
 MIDDLEWARE = [
