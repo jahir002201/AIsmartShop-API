@@ -45,7 +45,7 @@ INSTALLED_APPS = [
     'api',
     'accounts',
     'categories',
-    'products',
+    'products.apps.ProductsConfig',
     'cart',
     'wishlist',
     'orders',
@@ -195,3 +195,12 @@ PAYMENT_CALLBACK_BASE_URL = config(
     "PAYMENT_CALLBACK_BASE_URL",
     default="http://127.0.0.1:8000"
 )
+
+QDRANT_URL = config('QDRANT_URL')
+QDRANT_API_KEY = config('QDRANT_API_KEY')
+
+QDRANT_COLLECTION_NAME = 'ai_smart_shop_products'
+
+QDRANT_EMBEDDING_MODEL = 'sentence-transformers/all-minilm-l6-v2'
+
+QDRANT_VECTOR_SIZE = 384
