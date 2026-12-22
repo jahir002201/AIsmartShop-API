@@ -19,6 +19,12 @@ The platform provides RESTful APIs for authentication, product and category mana
 - Pillow
 - Python Decouple
 
+### API Documentation
+- drf-spectacular
+- OpenAPI Schema
+- Swagger UI
+- ReDoc
+
 ### AI Integration
 - Qdrant Cloud
 - Qdrant Cloud Inference
@@ -102,6 +108,13 @@ The platform provides RESTful APIs for authentication, product and category mana
 - Hybrid keyword and semantic search
 - Similar product recommendations
 
+### API Documentation
+- Interactive Swagger UI documentation
+- OpenAPI schema generation
+- ReDoc API reference
+- API endpoint exploration
+- Request and response documentation
+
 ## Project Structure
 
 ```text
@@ -133,7 +146,7 @@ AIsmartShop-API/
 │
 ├── manage.py
 ├── requirements.txt
-├── .env
+├── .env.example
 ├── .gitignore
 └── README.md
 ```
@@ -206,7 +219,7 @@ SHIPPING_FEE=60
 PAYMENT_CALLBACK_BASE_URL=http://127.0.0.1:8000
 ```
 
-**Important:** Never commit `.env` or expose your secret keys, database credentials, Qdrant API key, or payment gateway credentials.
+**Important:** Never commit `.env` or expose secret keys, database credentials, Qdrant API keys, or payment gateway credentials to GitHub.
 
 ### 6. Run Database Migrations
 
@@ -232,6 +245,24 @@ API base URL:
 http://127.0.0.1:8000/api/v1/
 ```
 
+## API Documentation
+
+AI Smart Shop API uses **drf-spectacular** to generate OpenAPI documentation.
+
+After starting the development server, access the documentation using these URLs:
+
+| Documentation | Endpoint |
+|---|---|
+| Swagger UI | `/api/v1/docs/` |
+| ReDoc | `/api/v1/redoc/` |
+| OpenAPI Schema | `/api/v1/schema/` |
+
+### Local Documentation URLs
+
+- Swagger UI: http://127.0.0.1:8000/api/v1/docs/
+- ReDoc: http://127.0.0.1:8000/api/v1/redoc/
+- OpenAPI Schema: http://127.0.0.1:8000/api/v1/schema/
+
 ## AI Search APIs
 
 | Feature | Endpoint |
@@ -239,6 +270,26 @@ http://127.0.0.1:8000/api/v1/
 | Semantic Search | `/api/v1/products/semantic-search/?q=your_query` |
 | Hybrid Search | `/api/v1/products/hybrid-search/?q=your_query` |
 | Similar Products | `/api/v1/products/<slug>/recommendations/` |
+
+### Example Requests
+
+Semantic Search:
+
+```http
+GET /api/v1/products/semantic-search/?q=electronics
+```
+
+Hybrid Search:
+
+```http
+GET /api/v1/products/hybrid-search/?q=electronics
+```
+
+Similar Product Recommendations:
+
+```http
+GET /api/v1/products/<slug>/recommendations/?limit=5
+```
 
 ## API Modules
 
@@ -258,7 +309,7 @@ http://127.0.0.1:8000/api/v1/
 
 **Current Stage:** Core Backend and AI Integration Implemented
 
-Completed:
+### Completed
 - Django and DRF project setup
 - PostgreSQL integration
 - JWT authentication
@@ -271,16 +322,18 @@ Completed:
 - Reviews and ratings
 - Qdrant Cloud integration
 - Automatic product embedding synchronization
-- Semantic search
-- Hybrid search
+- Semantic product search
+- Hybrid keyword and semantic search
 - Similar product recommendations
+- Swagger UI and ReDoc documentation setup
+- OpenAPI schema generation
 
-Further work:
+### Further Work
 - Comprehensive automated test coverage
 - Production deployment
-- API documentation
 - Performance optimization
 - Frontend integration
+- Production security configuration
 
 ## Future Frontend
 

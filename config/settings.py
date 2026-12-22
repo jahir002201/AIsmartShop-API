@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'orders',
     'payments',
     'reviews',
+    'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -161,11 +162,21 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 SIMPLE_JWT = {
     'SIGNING_KEY': config('JWT_SIGNING_KEY'),
 }
+
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'AI Smart Shop API',
+    'DESCRIPTION': 'AI-powered E-commerce REST API with Semantic Search and Product Recommendations.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+}
+
 
 # SSLCommerz Payment Configuration
 SSLCOMMERZ_STORE_ID = config(

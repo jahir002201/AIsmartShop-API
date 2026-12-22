@@ -14,14 +14,38 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularSwaggerView,
+    SpectacularRedocView,
+)
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/v1/', include('api.urls')),
+
+    # Root and API health
+    path('', include('api.urls')),
+
+    # API Documentation
+    path('api/v1/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path(
+        'api/v1/docs/',
+        SpectacularSwaggerView.as_view(url_name='schema'),
+        name='swagger-ui',
+    ),
+    path(
+        'api/v1/redoc/',
+        SpectacularRedocView.as_view(url_name='schema'),
+        name='redoc',
+    ),
+
+    # API Modules
     path('api/v1/auth/', include('accounts.urls')),
     path('api/v1/categories/', include('categories.urls')),
     path('api/v1/products/', include('products.urls')),
@@ -29,11 +53,11 @@ urlpatterns = [
     path('api/v1/wishlist/', include('wishlist.urls')),
     path('api/v1/orders/', include('orders.urls')),
     path('api/v1/payments/', include('payments.urls')),
-    path("api/v1/reviews/", include("reviews.urls")),
+    path('api/v1/reviews/', include('reviews.urls')),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
+        document_root=settings.MEDIA_ROOT,
     )
